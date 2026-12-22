@@ -1,0 +1,32 @@
+import axios from 'axios'
+
+const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+export const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, '')
+
+export function buildWsUrl(matchId = 'demo', since = 0) {
+  const configured = (import.meta.env.VITE_WS_BASE_URL || '').replace(/\/+$/, '')
+  if (configured) {
+    return `${configured}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(since)}`
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${proto}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(since)}`
+}
+
+const api = axios.create({
+  baseURL: API_BASE_URL || '',
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('krikbuzz_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+export default api
+
