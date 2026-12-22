@@ -1,11 +1,12 @@
-# Render Blueprint for Krikbuzz Live
+# Render Blueprint for Krikbuzz Live (Free Tier)
 # IMPORTANT:
-# - Free-tier web services sleep after inactivity, which pauses the in-process
-#   demo ball simulator. `plan: starter` is configured for 24/7 simulation.
+# - All services use Render free-tier resources (no paid plans).
+# - Free web services sleep after inactivity, which pauses the in-process
+#   demo ball simulator until a new incoming request wakes the backend.
 # - Keep a single uvicorn worker when SIMULATOR_ENABLED=true so only one
 #   simulator task runs per deployment.
-# - Render free PostgreSQL expires after 30 days; upgrade to a persistent paid
-#   plan for long-term production data retention.
+# - Render free PostgreSQL expires after 30 days; export data or upgrade to
+#   a persistent paid plan before expiry if long-term retention is needed.
 # See ARCHITECTURE.md and README.md for deployment trade-offs.
 
 databases:
@@ -19,7 +20,7 @@ services:
     name: krikbuzz-live-api
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health

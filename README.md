@@ -222,9 +222,9 @@ python -m app.scripts.load_test_ws --url ws://127.0.0.1:8000/ws --match-id demo 
 
 ## Deployment on Render
 
-The repository includes `render.yaml` defining:
-1. **`krikbuzz-db`** — Managed PostgreSQL database.
-2. **`krikbuzz-live-api`** — Python FastAPI web service (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`).
+The repository includes `render.yaml` configured strictly with **free-tier Render resources**:
+1. **`krikbuzz-db`** — Managed PostgreSQL database (`plan: free`).
+2. **`krikbuzz-live-api`** — Python FastAPI web service (`plan: free`, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, simulator enabled at 3-second intervals).
 3. **`krikbuzz-live-web`** — Static Vite site (`dist/` with SPA rewrite `/* -> /index.html`).
 
 Post-deploy configuration in Render:
@@ -232,10 +232,10 @@ Post-deploy configuration in Render:
 - Set `VITE_API_BASE_URL` to `https://krikbuzz-live-api.onrender.com` and `VITE_WS_BASE_URL` to `wss://krikbuzz-live-api.onrender.com` on `krikbuzz-live-web`.
 - Optionally set `GEMINI_API_KEY`, `REDIS_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 
-**Hosting caveats:**
-- Free web service tiers sleep when idle, which pauses the in-process simulator loop. `render.yaml` specifies `plan: starter` for `krikbuzz-live-api` so the simulator runs continuously 24/7.
+**Hosting caveats (Free Tier):**
+- Render free web services **sleep after inactivity**, which **pauses the in-process demo ball simulator** while the backend sleeps. The backend wakes automatically on the next incoming request (causing a brief cold-start delay) and resumes simulating from the persisted database state.
 - Keep a **single `uvicorn` worker** when `SIMULATOR_ENABLED=true` so only one simulator runs per instance. For multi-replica scaling, set `SIMULATOR_ENABLED=true` on only one instance and configure `REDIS_URL` on all replicas.
-- Render's free PostgreSQL tier (`plan: free` in `render.yaml`) **expires after 30 days**. Upgrade `krikbuzz-db` to a persistent paid plan for long-term production data retention.
+- Render's free PostgreSQL database (`plan: free` in `render.yaml`) **expires after 30 days**. Back up your data or upgrade `krikbuzz-db` to a persistent paid plan if long-term production data retention is needed.
 - Rejected chat messages count toward the 5-per-10s rate limit window to discourage spam abuse.
 
 ---

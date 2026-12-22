@@ -249,7 +249,7 @@ This 3-phase design guarantees:
 
 ## 8. Known Limitations & Engineering Trade-Offs
 
-- **Hosting Free Tiers & Database Retention**: Free PaaS web services sleep after inactivity, pausing the in-process simulator loop (`render.yaml` specifies `plan: starter` for the API to run continuously). Render's free PostgreSQL tier (`plan: free`) expires after 30 days—upgrade to a paid PostgreSQL plan for long-term production retention.
+- **Hosting Free Tiers & Database Retention**: `render.yaml` configures all Render resources on free tiers (`plan: free` for both `krikbuzz-live-api` and `krikbuzz-db`, and a static site for `krikbuzz-live-web`). Render free web services sleep after inactivity, which pauses the in-process simulator loop while the backend is asleep; the simulator resumes from the persisted DB state when a new request wakes the service. Render's free PostgreSQL database **expires after 30 days**, so back up data or upgrade to a paid plan for long-term retention.
 - **Single Worker Requirement for In-Process Simulator**: Keep a single `uvicorn` worker when `SIMULATOR_ENABLED=true`. For multi-worker or multi-replica deployments, enable `SIMULATOR_ENABLED=true` on exactly one worker/service and configure `REDIS_URL` on all instances.
 - **Database Rate Limiting**: Chat rate limiting queries `chat_messages` by `user_id` and `created_at` (works across multiple instances without Redis). Under very high write traffic, moving the sliding-window counter to Redis would reduce DB load.
 - **Rejected Messages Count Toward Chat Window**: Rejected/moderated chat attempts are persisted with `moderation_status="rejected"` and count toward the 5-messages-per-10-seconds rate limit window to deter abuse spamming.
